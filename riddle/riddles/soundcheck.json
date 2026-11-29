@@ -11,6 +11,9 @@
   "en": "Habima · Heichal HaTarbut"
  },
  "art": {
+  "intro": "art/console-end.webp",
+  "introVideo": "art/console-end.mp4",
+  "end": "art/console-end.webp",
   "mitziSit": "art/mitzi-sit.webp"
  },
  "story": {
