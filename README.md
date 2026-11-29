@@ -44,8 +44,9 @@ Web-based AR experiments for the Habima Square quest in Tel Aviv. Everything run
 | Lighting console | `console` | Set Udi's coffee-soaked lighting console until its drawing matches the real square |
 | The play's title | `skyline` | Read letters off the rooftop signs on the playwright's seating plan of the skyline |
 | The van downstairs (draft) | `parking` | Decode the stage manager's voice message and find the van in the car park |
+| Sound check | `soundcheck` | The whole crew tunes Udi's orchestra together, each phone its own instruments |
 
-Open on a phone: https://efidvir.github.io/UrbanQuest/riddle/?r=garden (or `r=start`, `sycamore`, `key`, `water`, `console`, `skyline`, `parking`)
+Open on a phone: https://efidvir.github.io/UrbanQuest/riddle/?r=garden (or `r=start`, `sycamore`, `key`, `water`, `console`, `skyline`, `parking`, `soundcheck`)
 
 ### Story film and animated pictures
 
@@ -86,12 +87,22 @@ The programmes come back from the printer without the play's title, and the play
 
 A voice message from the stage manager, in theatre jargon, points to the production van in the car park under the square. The page shows the message with blanks for the details that still have to be collected on site, and a draft note; the clue picture can also be a voice message like this one (`clue.message` in the riddle file). Its rules come first: it's a working car park, so players stay on the walkways, and they open the page before going down, since there may be no signal underground.
 
+### The sound check
+
+A mission for the whole crew at once. Mitzi has spun every knob on the big sound desk, and the orchestra on stage is out of tune. Every player opens the mission on their own phone and goes to the sound desk. One phone starts a crew and shows a four-letter code (and a Share button); the others type the code. When everyone is in, someone presses Start and the instruments are dealt out: below 8 phones the crew shares 8 instruments (one phone plays all 8, two phones 4 each), and from 8 phones on, each phone plays one.
+
+Each instrument has three knobs. On the shared monitor, an oscilloscope laid over a spectrum, every instrument draws scattered strokes of the answer: Amp sets their height, Freq slides the upright strokes and Time slides the wave. An instrument that's off also comes apart, so a scrambled monitor shows only loose pieces. Each instrument's meter climbs from red through orange to green, and the row of small dials along the top shows everyone's knobs as they turn them. With the sound on, an oboe gives the tuning A (440 Hz) and every instrument holds its own A, beating against the oboe until it's in tune and pulsing while its Time is off. When every instrument holds green for a moment, the monitor locks on every phone, and the end screen shows the locked monitor with the word to enter in TravelQuest. If a phone drops out or someone arrives late, any player can deal again and the game carries on where it stands; a phone that reloads comes back to its own instruments.
+
+The phones keep each other up to date through the crew server in [`crew/`](crew/), a small Cloudflare Worker with one room per crew code. To put it online: `cd crew && npx wrangler deploy`, then write its address in `riddles/soundcheck.json` as `sound.server` (for example `"wss://udi-crew.<your-subdomain>.workers.dev"`). While `sound.server` is empty, one phone plays the whole orchestra. The answer is in the riddle file as `sound.score`, its strokes lightly encoded so the word can't be read off the file; it's made from the design page, outside this repository.
+
+The instruments are real recordings from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (public domain, CC0), one sustained note each, in [`riddle/audio/`](riddle/audio/).
+
 ### Making a new mission
 
 Copy the riddle file closest to what you need and change it: `garden.json` for a walk (story, start point, route in the same notation as the mystery walk, diary lines, Udi's opening and closing lines, story props), `key.json` for a key, `console.json` for the console, `start.json` for a clue picture (put the picture in [`riddle/clues/`](riddle/clues/)). Every file has its story, ending and return address in both languages. The garden's starting point is a placeholder until it's marked on site.
 
 The cartoon pictures and animations live in [`riddle/art/`](riddle/art/), with notes on how they were made and the scripts that cut figures out of their green background, turn a generated clip into a page's animation, and cut the story film. A riddle file lists its pictures and animations in its `art` block, and the starting page lists its film and the timing of its captions in `film`; anything missing falls back to the page's own drawings.
 
-Options for testing: `?lang=en`, `?cell=0.5` (half-metre squares at home, no measuring; the start screen says how much room you need), `?auto=0` or `?auto=1`, `?trail=1` (keep walked footprints visible), `?screen=s-end` (open a screen directly; `compass` or `key` starts that mode).
+Options for testing: `?lang=en`, `?cell=0.5` (half-metre squares at home, no measuring; the start screen says how much room you need), `?auto=0` or `?auto=1`, `?trail=1` (keep walked footprints visible), `?screen=s-end` (open a screen directly; `compass`, `key`, `console`, `skyline` or `soundcheck` starts that mode), `?crew=ABCD` (the sound check joins that crew when the desk opens).
 
 Built with three.js and the 8th Wall engine binary. The engine is © Niantic Spatial, Inc., used under the [XR Engine License Agreement](https://github.com/8thwall/engine/blob/main/LICENSE) and provided as is, without warranty.

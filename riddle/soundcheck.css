@@ -1,0 +1,120 @@
+/* Udi's sound check (soundcheck.js): the sound desk, over the riddle page like the lighting console. */
+#soundview {
+  --sc-panel: #24211d;
+  --sc-panel-hi: #2e2a25;
+  --sc-line: #48423b;
+  --sc-dim: #b8b0a2;
+  --sc-glass: #040c0a;
+  --sc-grid: rgba(150, 255, 210, .11);
+  --sc-red: #ff5a46;
+  --sc-orange: #ffa23a;
+  --sc-green: #6cf08f;
+  --sc-off: #2a2723;
+  --sc-cap-hi: #f6f1e7;
+  --sc-cap: #d8d0c1;
+  --sc-cap-lo: #9d9483;
+  position: fixed; inset: 0; z-index: 20; display: none; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: calc(8px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
+  background: radial-gradient(120% 70% at 50% 0%, #2a3a6e, var(--night));
+}
+body.soundmode #soundview { display: block; }
+#soundview > * { max-width: 480px; margin-inline: auto; }
+.sc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; margin-bottom: 10px; }
+.sc-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 20px/1.1 "Secular One", Rubik, sans-serif; }
+.sc-actions { display: flex; gap: 8px; flex: none; }
+#sc-sound[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+.sc-part { display: grid; gap: 12px; padding: 14px; border-radius: 18px; background: var(--sc-panel); border: 1px solid var(--sc-line); box-shadow: 0 14px 30px -16px rgba(0, 0, 0, .8); }
+.sc-part h2 { margin: 0; font-size: 20px; }
+.sc-note { margin: 0; color: var(--sc-dim); font-size: 15px; line-height: 1.5; }
+.sc-or { margin: 0; text-align: center; color: var(--sc-dim); font-size: 14px; }
+.sc-join { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.sc-join input { min-width: 0; min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--sc-line); background: #171513; color: var(--ink); font: 700 24px/1 Rubik, sans-serif; letter-spacing: .3em; text-transform: uppercase; text-align: center; }
+.sc-join input::placeholder { letter-spacing: .08em; font-weight: 500; font-size: 17px; color: #6f675b; }
+.sc-join input:focus { outline: 2px solid var(--gold); outline-offset: 2px; }
+.sc-join input.bad { border-color: var(--sc-red); }
+@media (prefers-reduced-motion: no-preference) { .sc-join input.bad { animation: jiggle .5s ease; } }
+.sc-code { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: #171513; border: 1px solid var(--sc-line); }
+.sc-code span { color: var(--sc-dim); font-size: 14px; }
+.sc-code b { flex: 1; font: 700 30px/1 Rubik, sans-serif; letter-spacing: .28em; color: var(--gold); }
+.sc-who { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sc-who li { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 12px; border-radius: 10px; background: var(--sc-panel-hi); border: 1px solid var(--sc-line); }
+.sc-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--sc-green); box-shadow: 0 0 6px var(--sc-green); }
+.sc-nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-nm.me { color: var(--gold); font-weight: 500; }
+.sc-warn { margin: 0; color: var(--sc-orange); font-size: 14.5px; line-height: 1.5; }
+.sc-notice { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--sc-panel-hi); border: 1px solid var(--gold); font-size: 14.5px; line-height: 1.4; }
+.sc-notice .pill { flex: none; }
+
+/* The whole desk in miniature, floating along the top in one line: each phone's three dials, turning live. */
+.sc-minidesk { display: flex; justify-content: center; align-items: flex-start; gap: 3px; min-width: 0; }
+.sc-mgrp { flex: var(--n) 1 0; max-width: calc(var(--n) * 15px + (var(--n) - 1) * 1px); min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; transition: opacity .4s; }
+.sc-mgrp.gone { opacity: .3; }
+.sc-mcols { display: flex; gap: 1px; width: 100%; }
+.sc-mini { flex: 1 1 0; min-width: 0; display: grid; gap: 1.5px; }
+.sc-mcap, .sc-mled { display: block; height: 2px; border-radius: 1px; }
+.sc-mcap { background: var(--ch); }
+.sc-md { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 36% 30%, var(--sc-cap-hi), var(--sc-cap) 46%, var(--sc-cap-lo)); box-shadow: inset 0 -1px 1px rgba(0, 0, 0, .35); transition: box-shadow .25s; }
+.sc-md i { position: absolute; left: 50%; top: 6%; width: 14%; height: 42%; margin-left: -7%; border-radius: 1px; background: var(--ch); transform-origin: 50% 104.76%; transform: rotate(var(--a, 0deg)); transition: transform .12s linear; }
+.sc-mini.g .sc-md { box-shadow: inset 0 -1px 1px rgba(0, 0, 0, .35), 0 0 0 1px var(--sc-green); }
+.sc-md.live { box-shadow: inset 0 -1px 1px rgba(0, 0, 0, .35), 0 0 0 1px var(--ink), 0 0 7px var(--ch); }
+.sc-mled { background: var(--sc-off); overflow: hidden; }
+.sc-mled b { display: block; height: 100%; width: var(--fill, 0%); background: var(--sc-red); }
+.sc-mled.o b { background: var(--sc-orange); }
+.sc-mled.g b { background: var(--sc-green); }
+.sc-mlab { font: 500 8.5px/1 ui-monospace, Menlo, monospace; color: var(--sc-dim); white-space: nowrap; }
+.sc-mgrp.you .sc-mlab { color: var(--gold); font-weight: 700; }
+
+/* The shared monitor: the oscilloscope over the spectrum. */
+.sc-glass { position: relative; aspect-ratio: 5 / 2; border-radius: 9px; overflow: hidden; background-color: var(--sc-glass);
+  background-image: linear-gradient(var(--sc-grid) 1px, transparent 1px), linear-gradient(90deg, var(--sc-grid) 1px, transparent 1px);
+  background-size: 10% 12.5%; background-position: -1px -1px; box-shadow: inset 0 0 18px rgba(0, 0, 0, .78); transition: box-shadow .5s; }
+.sc-glass.onair { box-shadow: inset 0 0 18px rgba(0, 0, 0, .78), 0 0 0 1px var(--gold), 0 0 18px -4px var(--gold); }
+.sc-glass canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sc-tag { position: absolute; top: 5px; inset-inline-end: 6px; padding: 3px 7px; border-radius: 4px; background: rgba(0, 0, 0, .7); color: var(--gold); font-size: 12px; font-weight: 500; pointer-events: none; }
+
+/* This phone's own instruments: one big card, or a small console of rows. */
+.sc-chan { display: grid; gap: 8px; padding: 10px 10px 11px; border-radius: 12px; background: var(--sc-panel-hi); border: 1px solid var(--sc-line); }
+.sc-chan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.sc-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; font-weight: 500; font-size: 15px; }
+.sc-name i { flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--ch); }
+.sc-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-meter { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; width: 100px; flex: none; }
+.sc-meter i { height: 9px; border-radius: 2px; background: var(--sc-off); }
+.sc-meter i.r { background: var(--sc-red); box-shadow: 0 0 5px var(--sc-red); }
+.sc-meter i.o { background: var(--sc-orange); box-shadow: 0 0 5px var(--sc-orange); }
+.sc-meter i.g { background: var(--sc-green); box-shadow: 0 0 5px var(--sc-green); }
+.sc-knobs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.sc-knob { position: relative; display: grid; justify-items: center; gap: 5px; }
+.sc-knob label { font-size: 12.5px; color: var(--sc-dim); }
+.sc-knob:focus-within .sc-dial { outline: 2px solid var(--gold); outline-offset: 3px; }
+.sc-dial { position: relative; width: var(--k, 52px); height: var(--k, 52px); border-radius: 50%; touch-action: none; cursor: ns-resize;
+  background: radial-gradient(circle at 36% 30%, var(--sc-cap-hi), var(--sc-cap) 46%, var(--sc-cap-lo)); box-shadow: 0 2px 0 rgba(0, 0, 0, .35), inset 0 -2px 3px rgba(0, 0, 0, .35); }
+.sc-dial i { position: absolute; left: 50%; top: 10%; width: 3px; height: 32%; margin-left: -1.5px; border-radius: 2px; background: var(--ch); transform-origin: 50% 125%; transform: rotate(var(--a, 0deg)); }
+#soundview .green .sc-dial { box-shadow: 0 2px 0 rgba(0, 0, 0, .35), inset 0 -2px 3px rgba(0, 0, 0, .35), 0 0 0 2px var(--sc-panel-hi), 0 0 0 3px var(--sc-green); }
+.sc-vh { position: absolute; left: 50%; top: 50%; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.sc-console { --k: 36px; display: grid; gap: 2px; padding: 7px 9px 6px; border-radius: 12px; background: var(--sc-panel-hi); border: 1px solid var(--sc-line); }
+.sc-con-head, .sc-crow { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, var(--k)); column-gap: 8px; align-items: center; }
+.sc-con-head span { font-size: 11.5px; color: var(--sc-dim); text-align: center; }
+.sc-crow { padding: 4px 0; border-top: 1px solid var(--sc-line); }
+.sc-con-head + .sc-crow { border-top: 0; }
+.sc-crow-id { display: grid; gap: 5px; min-width: 0; }
+.sc-crow .sc-name { gap: 6px; font-size: 14px; }
+.sc-crow .sc-name i { width: 10px; height: 10px; }
+.sc-crow .sc-meter { width: 100%; max-width: 90px; }
+.sc-crow .sc-meter i { height: 5px; }
+.sc-listen { display: grid; grid-template-columns: repeat(3, 1fr); }
+.sc-listen button { min-height: 42px; padding: 0 4px; border: 1px solid var(--sc-line); background: var(--sc-panel-hi); color: var(--ink); font: 500 15px/1 Rubik, sans-serif; cursor: pointer; }
+.sc-listen button:first-child { border-start-start-radius: 10px; border-end-start-radius: 10px; }
+.sc-listen button:last-child { border-start-end-radius: 10px; border-end-end-radius: 10px; }
+.sc-listen button + button { border-inline-start: 0; }
+.sc-listen button[aria-pressed="true"] { background: var(--ink); color: var(--sc-panel); border-color: var(--ink); }
+.sc-listen button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.sc-status { display: grid; gap: 6px; font-size: 15px; font-weight: 500; color: var(--sc-dim); }
+.sc-status.hold { color: var(--sc-green); }
+.sc-status.locked { color: var(--gold); }
+.sc-hold { height: 4px; border-radius: 2px; background: var(--sc-off); overflow: hidden; }
+.sc-hold i { display: block; height: 100%; width: 0; background: var(--sc-green); }
+.sc-status.locked .sc-hold i { background: var(--gold); }
+/* The end screen shows the locked monitor itself. */
+.word .sc-snap { display: block; width: 100%; height: auto; border-radius: 10px; }
+@media (prefers-reduced-motion: reduce) { .sc-md i, .sc-mgrp, .sc-glass { transition: none; } }

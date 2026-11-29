@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Hebrew:wght@400;600&family=Rubik:wght@400;500;700&family=Secular+One&display=swap">
+  <link rel="stylesheet" href="soundcheck.css">
   <script type="importmap">
     {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.module.js"}}
   </script>
@@ -843,13 +844,15 @@
   <div id="error" role="alert"></div>
 
   <script type="module">
+    import {createSoundCheck} from './soundcheck.js'
     // ---------- Settings ----------
     // ?r=garden      which riddle file to load from riddles/
     // ?lang=he|en    language (otherwise the phone's language, then the riddle's default)
     // ?cell=0.5      square size in metres, for testing at home (skips measuring it on the first stretch)
     // ?auto=0|1      advance automatically when the player reaches the next crossing
     // ?trail=1       keep the walked footprints visible
-    // ?screen=s-end  open a screen directly (for checking the page); "compass", "key", "console" or "skyline" starts that mode
+    // ?screen=s-end  open a screen directly (for checking the page); "compass", "key", "console", "skyline" or "soundcheck" starts that mode
+    // ?crew=ABCD     the sound check: join this crew when the sound desk opens
     //
     // A riddle file's "type" picks what the player does after the story:
     //   walk (default)  the AR garden walk, with a compass mode and the written diary as fallbacks
@@ -857,6 +860,7 @@
     //   clue            look at a clue picture from the original mission and solve it
     //   console         set a lighting console, laid out like the square, to match the real square
     //   skyline         read letters off the rooftop signs on a seating plan of the skyline
+    //   soundcheck      the whole crew tunes an orchestra together, each phone its own instruments (soundcheck.js)
     const params = new URLSearchParams(location.search)
     const RIDDLE_ID = (params.get('r') || 'garden').replace(/[^\w-]/g, '')
     const SCALE = params.get('scale') === 'absolute' ? 'absolute' : 'responsive'
@@ -1538,12 +1542,13 @@
       $('#diary-list').innerHTML = TURNS.map((turn, i) => `
         <li><span class="n">${i + 1}</span>${turnIcon(turn)}<span class="hand">${esc(get(riddle, `diary.${lang}`)?.[i] || t(`turn.${turn}`))}</span></li>`).join('')
       document.querySelectorAll('.to-tq').forEach((a) => { a.href = tqUrl() })
-      $('#to-tq-sub').textContent = ['key', 'console', 'skyline'].includes(TYPE) ? t('backToTQword') : t('backToTQsub')
+      $('#to-tq-sub').textContent = ['key', 'console', 'skyline', 'soundcheck'].includes(TYPE) ? t('backToTQword') : t('backToTQsub')
       document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t) })
       document.querySelectorAll('[data-l]').forEach((el) => { el.textContent = L(get(riddle, el.dataset.l)) })
       if (TYPE === 'key') $('#btn-play').textContent = t('startAR')
       if (TYPE === 'console') $('#btn-play').textContent = t('openConsole')
       if (TYPE === 'skyline') $('#btn-play').textContent = t('openPlan')
+      if (TYPE === 'soundcheck') $('#btn-play').textContent = SC.label('openDesk')
       storyLabel()
       if (riddle.film) storyCaption()
       document.querySelectorAll('.replay').forEach((b) => b.setAttribute('aria-label', t('playAgain')))
@@ -1562,6 +1567,7 @@
       if (document.body.classList.contains('keymode')) renderKey()
       if (document.body.classList.contains('consolemode')) renderConsole()
       if (document.body.classList.contains('skymode')) renderSky()
+      if (TYPE === 'soundcheck') SC.render()
       if (!$('#cv-sheet').hidden) $('#cv-paper').innerHTML = sheetHtml()
     }
     $('#lang').addEventListener('click', () => {
@@ -3806,8 +3812,11 @@
 
     // ---------- Which screen comes after the story, for each kind of riddle ----------
     let TYPE = 'walk'
+    // The sound check lives in soundcheck.js, with the page's own helpers.
+    const SC = createSoundCheck({$, t, get, L, esc, show, keepAwake, letSleep, params, lang: () => lang, riddle: () => riddle})
     const play = () => {
       if (TYPE === 'key') return startKey()
+      if (TYPE === 'soundcheck') return SC.start()
       if (TYPE === 'console') return startConsole()
       if (TYPE === 'skyline') return startSky()
       if (TYPE === 'clue') return show('s-clue')
@@ -3907,7 +3916,7 @@
         const res = await fetch(`riddles/${RIDDLE_ID}.json`, {cache: 'no-cache'})
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         riddle = await res.json()
-        TYPE = ['key', 'clue', 'console', 'skyline'].includes(riddle.type) ? riddle.type : 'walk'
+        TYPE = ['key', 'clue', 'console', 'skyline', 'soundcheck'].includes(riddle.type) ? riddle.type : 'walk'
         if (TYPE === 'walk') ROUTE = parseRoute(riddle.route)
       } catch (err) {
         $('#s-loading').innerHTML = `<p>${esc(UI.he.loadFail)}</p><p>${esc(UI.en.loadFail)}</p><p class="muted">${esc(err.message)}</p>`
@@ -3920,7 +3929,7 @@
       cellKnown = !!cell || !get(riddle, 'ar.calibrate')
       lang = pickLang()
       showArt('#art-intro', get(riddle, 'art.intro'), introArt(), get(riddle, 'art.introVideo'))
-      showArt('#art-how', get(riddle, 'art.how'), TYPE === 'key' ? keyHowArt() : TYPE === 'console' ? consoleHowArt() : TYPE === 'skyline' ? skylineHowArt() : howArt())
+      showArt('#art-how', get(riddle, 'art.how'), TYPE === 'key' ? keyHowArt() : TYPE === 'console' ? consoleHowArt() : TYPE === 'skyline' ? skylineHowArt() : TYPE === 'soundcheck' ? SC.howArt() : howArt())
       if (TYPE === 'walk') $('#art-map').innerHTML = mapArt()
       showArt('#art-end', get(riddle, 'art.end'), endArt(), get(riddle, 'art.endVideo'))
       if (riddle.film && riddle.film.src) {
@@ -3938,6 +3947,7 @@
       if (first === 'key' && TYPE === 'key') return startKey()
       if (first === 'console' && TYPE === 'console') return startConsole()
       if (first === 'skyline' && TYPE === 'skyline') return startSky()
+      if (first === 'soundcheck' && TYPE === 'soundcheck') return SC.start()
       if (first === 'compass' && TYPE === 'walk') return startCompass(0)
       show(first && document.getElementById(first) ? first : (riddle.film ? 's-story' : 's-intro'))
     }

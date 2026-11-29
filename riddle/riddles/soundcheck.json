@@ -1,0 +1,70 @@
+{
+ "id": "soundcheck",
+ "type": "soundcheck",
+ "defaultLang": "he",
+ "title": {
+  "he": "בדיקת הסאונד",
+  "en": "The sound check"
+ },
+ "kicker": {
+  "he": "הבימה · היכל התרבות",
+  "en": "Habima · Heichal HaTarbut"
+ },
+ "art": {
+  "mitziSit": "art/mitzi-sit.webp"
+ },
+ "story": {
+  "he": [
+   "האורות דולקים, והנגנים כבר על הבמה. נשארה לאודי עבודה אחת אחרונה לפני שפותחים את הדלתות: בדיקת סאונד.",
+   "אבל מיצי רדפה אחרי עש על שולחן הסאונד הגדול, וכל הכפתורים הסתובבו. עכשיו כל כלי מנגן חזק מדי או חלש מדי, גבוה מדי או נמוך מדי, ולא בזמן.",
+   "האבוב נותן את ה\"לה\", וכל התזמורת צריכה להתכוונן אליו. השולחן גדול מדי לאדם אחד, אז כל אחד מכם לוקח חלק מהערוצים בטלפון שלו. כשכל הכלים נדלקים בירוק, המסך מראה את המילה שאודי רשם בדף בדיקת הסאונד."
+  ],
+  "en": [
+   "The lights are on, and the musicians are already on stage. Udi has one last job before the doors open: the sound check.",
+   "But Mitzi chased a moth across the big sound desk, and every knob spun out of place. Now each instrument plays too loud or too soft, too high or too low, and out of time.",
+   "The oboe gives the A, and the whole orchestra has to tune to it. The desk is too big for one person, so each of you takes some of its channels on your own phone. When every instrument glows green, the monitor shows the word Udi wrote on his sound-check sheet."
+  ]
+ },
+ "rules": {
+  "he": [
+   "טלפון אחד פותח קבוצה, וכל השאר מצטרפים עם הקוד שלה. כשכולם בפנים לוחצים \"מתחילים\", וכל טלפון מקבל כלים משלו.",
+   "לכל כלי שלושה כפתורים: עוצמה מגביהה את הצורה שלו, תדר מזיז את הקווים הזקופים, וזמן מזיז את הגל.",
+   "המד של כל כלי עולה מאדום דרך כתום לירוק. בשורה למעלה רואים את הכפתורים של כולם בזמן אמת, ושומעים את התזמורת מתכווננת לאבוב.",
+   "כשכל הכלים ירוקים יחד לרגע, המסך ננעל ומראה מילה. הקלידו אותה בטרוול קווסט."
+  ],
+  "en": [
+   "One phone starts a crew, and everyone else joins with its code. When everyone is in, press Start, and each phone is dealt its own instruments.",
+   "Each instrument has three knobs: Amp raises its shape, Freq slides its upright strokes, and Time slides its wave.",
+   "Each instrument's meter climbs from red through orange to green. The row along the top shows everyone's knobs, live, and you can hear the orchestra tuning to the oboe.",
+   "When every instrument holds green together for a moment, the monitor locks and shows a word. Enter it in TravelQuest."
+  ]
+ },
+ "end": {
+  "title": {
+   "he": "התזמורת מכוונת!",
+   "en": "The orchestra is in tune!"
+  },
+  "udi": {
+   "he": "שמעתם? כולם מנגנים את אותה \"לה\". ותראו מה כתוב על המסך:",
+   "en": "Hear that? Everyone's on the same A. And look what's on the monitor:"
+  },
+  "task": {
+   "he": "הקלידו את המילה בטרוול קווסט.",
+   "en": "Enter the word in TravelQuest."
+  }
+ },
+ "travelQuest": {
+  "origin": "https://travelandquest.com",
+  "path": {
+   "he": "/iw/",
+   "en": "/en/"
+  }
+ },
+ "sound": {
+  "server": "",
+  "score": {
+   "en": "FksHWFMAXFpYVlpRXB1GREdaQVVVX0tdQUsfWFN2MF5DU0dUSh5CXUkAUlZIX0lWMEUvS0UdR15BW1NWSABFUUsUT1xKS1RSQ1tYSUUAWlhBUEdXShhYRVQYTVZKV0tQQURFT0cUR14yTzBUSB1YWEsaV1dKS1RcQ1BYSkUAWltBWkdVOQEvWEkcT19IUFRSQURFTkcYR10yTzBUSBxYWUsfW0NLV1FLWEVHVkQcWkBXT1hJSRxERlwBUUFTSkhUXUdBVlgDXkJCUltLUQFENUl2UkNXSlVLW15NVkQcX0BaT1tJSRxERlABUzJKPVRJXEVFVFkVXEJCUllLUgFEREgcU0FTSkhWMEUvSkUfR15BW1hdSABNRlQBUDJKPVRJX0VEVF8YXUJCWkVUSB5YRVADVkNVO0k+XEVGVlgDWF1cT0ZcShxYWEkAVUFVSlU4QTJFVlsBWkBcUlhJSRRaWUkAUENLU0tQQURHJ0V2W0JcT1pLVxlCREgZTV5KVThJNlhYSUUdRVZXW0dIUANFRFYBTl5IUUlIXUdCVlkDXEJcPkc+VAFHRFQDUV9USlVLWkVHJ0V2WkJbT1tLXBRFRFcDUkNVSlFLWEVHJ0V2WkJbT1tLXRlCRFcDUkNLVUlRQ1xYV1pwRzVfT19JVANDWVYBUEFVSlY4QTJEVlwBW0BaUF1JUQNNRFZwTzRXSlBJXEdATV4BXkBWT1hJXQNBRFZwTzRXSlBJXUdNS1ABXkBWT1tJXANDRFVwTzRXSlBJXEdGSFwBXkBWT0ZWSBRaXUkAUDJKPVVJW0VEVF8bXEJeU0VcSB4pRD4cT1lKVktQWF9YS1kDUkJcT1pWShtYW0kcV0FTSldLWEVFTkcUR19BVkdUUANNRFVwTzRXSlNJXUdCS1wBWl5BWkdVSBxARlwBUzJKPVRJW0VFVFsaXUJeUUVdSB1YWVEDWkNLVThJNllYTUUdRVdZVUdUUgNHRFZwTzRXSlJJXEdHSlsBWlhBUEdWSBxNRlwBUDJKPVRJWkVFVF0UWEJeVUVWSB1YWVwDUkNWO0k+XEVDVlgDWVxWT1pTSh5YRVYBUlZIX0lIXjQpBw==",
+   "he": "FksHWFMAWV5aVlldVhlYShIPWV1fSFdJTwJWQDJ2WkJfT1tLUxtDREgcV0FQSlZJQFhEVF8BWDNDOFtJVAFERlMYUENLV1FLX0VFVFhwRzVfT1tJVQNBWlYBTl5WSFNJXjRYIVgBWkJfTV5TUwFZUUsfT1xKS1NLX0VHVkQYRVxDUTZJPx1YWUkcTVteX0lIWEdGVltwRzVeT1lJVANAX1MBTlxIXklWQURGVF0BWDNDOFtJVgFFRlEUUkNLVEtRQVopVjIcR11DU0VcVBpYRVUDW0NVSldLX0VHVloDWUJdT1hLVgFENUl2UkNVSlRLX1hCVkQdRVZDTlhJVgNGREgeT1xIVElIX0VHVFsBWzNDOFpJUAFERl0eUkNSSFNJXkVMVFsBWDNDOFpJUAFERlEVT1tIUElIXkVNVFsBRl0yTzBVSBlYWUsZVldKXktXQVopVjIcR1tDU0VRXQFFWEsbT1xKV1FLW0VHJ0V2W0JaT1tLUhxMRFQcT15IVzhJNllYT0UcRVpYWkdUUANCRFZwPhI="
+  }
+ }
+}

@@ -1,0 +1,12 @@
+# The crew server for Udi's sound check. Deploy with:  npx wrangler deploy   (from this folder)
+name = "udi-crew"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "CrewRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CrewRoom"]
