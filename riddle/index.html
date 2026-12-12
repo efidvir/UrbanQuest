@@ -684,6 +684,7 @@
         <p class="muted" data-t="backHint"></p>
         <button class="btn ghost" type="button" id="btn-read" data-go="s-diary" data-t="readDiary" hidden></button>
         <button class="btn ghost" type="button" id="btn-again" data-t="walkAgain"></button>
+        <button class="btn ghost" type="button" id="btn-desk" hidden></button>
       </div>
     </section>
 
@@ -1549,6 +1550,7 @@
       if (TYPE === 'console') $('#btn-play').textContent = t('openConsole')
       if (TYPE === 'skyline') $('#btn-play').textContent = t('openPlan')
       if (TYPE === 'soundcheck') $('#btn-play').textContent = SC.label('openDesk')
+      if (TYPE === 'soundcheck') $('#btn-desk').textContent = SC.label('backToDesk')
       storyLabel()
       if (riddle.film) storyCaption()
       document.querySelectorAll('.replay').forEach((b) => b.setAttribute('aria-label', t('playAgain')))
@@ -3824,6 +3826,8 @@
     }
     $('#btn-help').addEventListener('click', () => ((get(riddle, `rules.${lang}`) || []).length ? show('s-rules') : play()))
     $('#btn-play').addEventListener('click', play)
+    // After the sound check, back from the end of the story to the desk, where the word still shows.
+    $('#btn-desk').addEventListener('click', () => SC.resume())
 
     // ---------- Start ----------
     const pickLang = () => {
@@ -3941,6 +3945,7 @@
       $('#clue-vm').hidden = !get(riddle, 'clue.message')
       $('#clue-note').hidden = !get(riddle, 'clue.note')
       if (TYPE !== 'walk') $('#btn-again').hidden = true
+      $('#btn-desk').hidden = TYPE !== 'soundcheck'
       render()
       // ?screen= opens a screen directly, for checking the page; "key", "console", "skyline" and "compass" start those modes.
       const first = params.get('screen')

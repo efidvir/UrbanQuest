@@ -9,7 +9,6 @@
   --sc-red: #ff5a46;
   --sc-orange: #ffa23a;
   --sc-green: #6cf08f;
-  --sc-off: #2a2723;
   --sc-cap-hi: #f6f1e7;
   --sc-cap: #d8d0c1;
   --sc-cap-lo: #9d9483;
@@ -41,14 +40,20 @@ body.soundmode #soundview { display: block; }
 .sc-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--sc-green); box-shadow: 0 0 6px var(--sc-green); }
 .sc-nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-nm.me { color: var(--gold); font-weight: 500; }
+.sc-who li.asleep { opacity: .6; }
+.sc-who li.asleep .sc-dot { background: var(--sc-dim); box-shadow: none; }
 .sc-warn { margin: 0; color: var(--sc-orange); font-size: 14.5px; line-height: 1.5; }
 .sc-notice { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--sc-panel-hi); border: 1px solid var(--gold); font-size: 14.5px; line-height: 1.4; }
 .sc-notice .pill { flex: none; }
 
 /* The whole desk in miniature, floating along the top in one line: each phone's three dials, turning live. */
 .sc-minidesk { display: flex; justify-content: center; align-items: flex-start; gap: 3px; min-width: 0; }
-.sc-mgrp { flex: var(--n) 1 0; max-width: calc(var(--n) * 15px + (var(--n) - 1) * 1px); min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; transition: opacity .4s; }
+.sc-mgrp { position: relative; flex: var(--n) 1 0; max-width: calc(var(--n) * 15px + (var(--n) - 1) * 1px); min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; transition: opacity .4s; }
 .sc-mgrp.gone { opacity: .3; }
+/* A phone that has gone quiet: its strip blinks, and a tap on it (a little around it too) takes it over. */
+.sc-mgrp.quiet { opacity: 1; cursor: pointer; }
+.sc-mgrp.quiet::after { content: ''; position: absolute; inset: -5px -3px; border-radius: 6px; border: 1.5px solid var(--gold); background: rgba(255, 196, 80, .18); animation: sc-quiet .9s ease-in-out infinite alternate; }
+@keyframes sc-quiet { from { opacity: 1; } to { opacity: .12; } }
 .sc-mcols { display: flex; gap: 1px; width: 100%; }
 .sc-mini { flex: 1 1 0; min-width: 0; display: grid; gap: 1.5px; }
 .sc-mcap, .sc-mled { display: block; height: 2px; border-radius: 1px; }
@@ -57,7 +62,7 @@ body.soundmode #soundview { display: block; }
 .sc-md i { position: absolute; left: 50%; top: 6%; width: 14%; height: 42%; margin-left: -7%; border-radius: 1px; background: var(--ch); transform-origin: 50% 104.76%; transform: rotate(var(--a, 0deg)); transition: transform .12s linear; }
 .sc-mini.g .sc-md { box-shadow: inset 0 -1px 1px rgba(0, 0, 0, .35), 0 0 0 1px var(--sc-green); }
 .sc-md.live { box-shadow: inset 0 -1px 1px rgba(0, 0, 0, .35), 0 0 0 1px var(--ink), 0 0 7px var(--ch); }
-.sc-mled { background: var(--sc-off); overflow: hidden; }
+.sc-mled { background: rgba(255, 255, 255, .16); overflow: hidden; }
 .sc-mled b { display: block; height: 100%; width: var(--fill, 0%); background: var(--sc-red); }
 .sc-mled.o b { background: var(--sc-orange); }
 .sc-mled.g b { background: var(--sc-green); }
@@ -76,10 +81,14 @@ body.soundmode #soundview { display: block; }
 .sc-chan { display: grid; gap: 8px; padding: 10px 10px 11px; border-radius: 12px; background: var(--sc-panel-hi); border: 1px solid var(--sc-line); }
 .sc-chan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .sc-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; font-weight: 500; font-size: 15px; }
-.sc-name i { flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--ch); }
+.sc-name i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: var(--ch); color: #1b1814; }
+.sc-ico { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .sc-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sc-meter { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; width: 100px; flex: none; }
-.sc-meter i { height: 9px; border-radius: 2px; background: var(--sc-off); }
+.sc-meter { display: grid; grid-template-columns: repeat(10, 1fr) 0 2px; gap: 2px; align-items: center; width: 108px; flex: none; }
+.sc-meter i { height: 9px; border-radius: 2px; background: rgba(255, 90, 70, .22); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.sc-meter i:nth-child(n+5) { background: rgba(255, 162, 58, .22); }
+.sc-meter i:nth-child(n+8) { background: rgba(108, 240, 143, .22); }
+.sc-meter::after { content: ''; grid-column: 12; height: 15px; border-radius: 1px; background: var(--sc-green); opacity: .9; }
 .sc-meter i.r { background: var(--sc-red); box-shadow: 0 0 5px var(--sc-red); }
 .sc-meter i.o { background: var(--sc-orange); box-shadow: 0 0 5px var(--sc-orange); }
 .sc-meter i.g { background: var(--sc-green); box-shadow: 0 0 5px var(--sc-green); }
@@ -98,10 +107,12 @@ body.soundmode #soundview { display: block; }
 .sc-crow { padding: 4px 0; border-top: 1px solid var(--sc-line); }
 .sc-con-head + .sc-crow { border-top: 0; }
 .sc-crow-id { display: grid; gap: 5px; min-width: 0; }
-.sc-crow .sc-name { gap: 6px; font-size: 14px; }
-.sc-crow .sc-name i { width: 10px; height: 10px; }
-.sc-crow .sc-meter { width: 100%; max-width: 90px; }
+.sc-crow .sc-name { gap: 7px; font-size: 14px; }
+.sc-crow .sc-name i { width: 22px; height: 22px; border-radius: 5px; }
+.sc-crow .sc-ico { width: 18px; height: 18px; }
+.sc-crow .sc-meter { width: 100%; max-width: 98px; }
 .sc-crow .sc-meter i { height: 5px; }
+.sc-crow .sc-meter::after { height: 9px; }
 .sc-listen { display: grid; grid-template-columns: repeat(3, 1fr); }
 .sc-listen button { min-height: 42px; padding: 0 4px; border: 1px solid var(--sc-line); background: var(--sc-panel-hi); color: var(--ink); font: 500 15px/1 Rubik, sans-serif; cursor: pointer; }
 .sc-listen button:first-child { border-start-start-radius: 10px; border-end-start-radius: 10px; }
@@ -112,9 +123,9 @@ body.soundmode #soundview { display: block; }
 .sc-status { display: grid; gap: 6px; font-size: 15px; font-weight: 500; color: var(--sc-dim); }
 .sc-status.hold { color: var(--sc-green); }
 .sc-status.locked { color: var(--gold); }
-.sc-hold { height: 4px; border-radius: 2px; background: var(--sc-off); overflow: hidden; }
+.sc-hold { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .14); overflow: hidden; }
 .sc-hold i { display: block; height: 100%; width: 0; background: var(--sc-green); }
 .sc-status.locked .sc-hold i { background: var(--gold); }
 /* The end screen shows the locked monitor itself. */
 .word .sc-snap { display: block; width: 100%; height: auto; border-radius: 10px; }
-@media (prefers-reduced-motion: reduce) { .sc-md i, .sc-mgrp, .sc-glass { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .sc-md i, .sc-mgrp, .sc-glass { transition: none; } .sc-mgrp.quiet::after { animation: none; } }

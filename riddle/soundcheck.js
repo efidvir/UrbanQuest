@@ -58,6 +58,41 @@ export const createSoundCheck = (page) => {
     ['Tenors', 'טנורים', -1, 'voice', 0.2], ['Bass voices', 'קולות בס', -2, 'voice', 0.5], ['Organ', 'עוגב', -1, 'organ', 0],
     ['Flutes II', "חלילים ב'", 1, 'flute', -0.05], ['Timpani', 'טימפני', -2, 'timp', 0], ['Euphonium', 'אופוניום', -1, 'horn', 0.4],
   ].map(([en, he, oct, tone, pan]) => ({en, he, oct, tone, pan}))
+  // A small picture of each instrument beside its name, for players who don't know the names: 24 x 24, drawn
+  // with lines in the current colour. ICON_OF gives each instrument's picture, in INSTR's order.
+  const ICONS = {
+    // Violin (and viola): the body with its waist, the fingerboard and scroll, on the diagonal, with the bow.
+    violin: '<g transform="rotate(42 12 12)"><path d="M12 9.6c-2.4 0-3.7 1.1-3.3 2.7.3 1.1 1 1.4 1 2.3s-1.5 1.4-1.5 3.6c0 2.4 1.8 3.4 3.8 3.4s3.8-1 3.8-3.4c0-2.2-1.5-2.7-1.5-3.6s.7-1.2 1-2.3c.4-1.6-.9-2.7-3.3-2.7z"/><path d="M12 2.2v15.2M10.6 18.4h2.8"/></g><path d="M3.2 15.4 15.6 3"/>',
+    // Cello (and double bass): upright, a bigger body, the scroll on top and the spike it stands on.
+    cello: '<path d="M12 6.4c-3 0-4.4 1.4-4 3.4.3 1.3 1.2 1.7 1.2 2.7S7.4 14.2 7.4 16.8c0 2.8 2.2 4 4.6 4s4.6-1.2 4.6-4c0-2.6-1.8-3.3-1.8-4.3s.9-1.4 1.2-2.7c.4-2-1-3.4-4-3.4z"/><path d="M12 1.4v15M10.5 17.6h3M12 20.8v2.4"/>',
+    // Flute: a long tube with keys, held on the diagonal.
+    flute: '<path d="M2.6 17.6 20.8 6.4"/><path d="M1.9 16.4l1.4 2.4M20.1 5.2l1.4 2.4"/><circle cx="8" cy="14.3" r=".9"/><circle cx="11" cy="12.4" r=".9"/><circle cx="14" cy="10.6" r=".9"/><circle cx="17" cy="8.7" r=".9"/>',
+    // Piccolo: the same, short.
+    piccolo: '<path d="M6 15.6 18 8.4"/><path d="M5.4 14.4l1.3 2.3M17.4 7.2l1.3 2.3"/><circle cx="10.5" cy="12.9" r=".9"/><circle cx="13.6" cy="11" r=".9"/>',
+    // Clarinet: a straight tube, the mouthpiece on top and a wide bell below.
+    clarinet: '<path d="M11 1.6h2l.3 3.2M10.7 4.8h2.6M10.9 4.8V17.6M13.1 4.8V17.6M10.9 17.6 8.6 22.2h6.8l-2.3-4.6"/><circle cx="12" cy="8.6" r=".7"/><circle cx="12" cy="11.6" r=".7"/><circle cx="12" cy="14.6" r=".7"/>',
+    // Oboe (and cor anglais): slimmer, a double reed on top, a small bell.
+    oboe: '<path d="M12 1.2v3M11.2 4.2h1.6M11.2 4.2 10.8 19M12.8 4.2l.4 14.8M10.8 19l-1 3h4.4l-1-3"/><circle cx="12" cy="9" r=".6"/><circle cx="12" cy="12.4" r=".6"/><circle cx="12" cy="15.8" r=".6"/>',
+    // Bassoon: a tall double tube with the bent pipe the player blows into.
+    bassoon: '<path d="M11.6 1.6h4v18.2a2 2 0 0 1-4 0z"/><path d="M13.6 1.6v18.2"/><path d="M11.6 10.4C8.6 10 6.4 8 5.4 4.6L4 4.9"/>',
+    // French horn: the round coil of tubing, its wide flared bell and the mouthpiece.
+    horn: '<circle cx="9.2" cy="9.4" r="6.2"/><circle cx="9.2" cy="9.4" r="2.8"/><path d="M12.4 14.7c1.9 1.4 3 3.2 3.2 7.1M14.5 12.6c1.4 1.9 3.2 3 7.1 3.2M15.6 21.8c2.9.6 6.8-3.3 6.2-6.2M4.6 5.2 2 3.4"/>',
+    // Trumpet: mouthpiece, three valves, the loop of tubing and the bell.
+    trumpet: '<path d="M1.6 9.4h13.4M15 9.4l6.2-3.6v9.4L15 11.6M4.6 9.4v4h10.4V9.4"/><path d="M7 9.4V6.4M9.8 9.4V6.4M12.6 9.4V6.4M6.2 6.2h1.6M9 6.2h1.6M11.8 6.2h1.6"/>',
+    // Trombone: the long slide and the bell.
+    trombone: '<path d="M7.4 8.4H21a2.2 2.2 0 0 1 0 4.4H8.6M7.4 8.4 2 4.4v8.8L7.4 9.6M8.6 12.8v2.2M5.2 15.6h5"/>',
+    // Tuba (and euphonium): a wide bell on top, a deep bow below, the valves on its side.
+    tuba: '<path d="M7.2 2.6h11.6M8 2.6c1.6 2.2 2.6 4.4 2.6 7.4v7.6a2.6 2.6 0 0 0 5.2 0V10c0-3 1-5.2 2.6-7.4"/><path d="M10.6 11.6H6.4M6.4 9.6v6M4.4 9.6v6M4.4 12.6H2.2"/>',
+    // A choir voice: a singer and a note.
+    voice: '<circle cx="9" cy="8.2" r="3.6"/><path d="M2.6 21.6c0-4.4 2.8-6.6 6.4-6.6s6.4 2.2 6.4 6.6"/><path d="M19.4 12.2V3.2l2.6 1.4"/><ellipse cx="17.8" cy="12.4" rx="1.7" ry="1.3"/>',
+    // Organ: a row of pipes on the console.
+    organ: '<path d="M3 21.6h18M4.6 21.6V11M8.3 21.6V6.4M12 21.6V2.6M15.7 21.6V6.4M19.4 21.6V11"/><path d="M3.8 16.4h1.6M7.5 16.4h1.6M11.2 16.4h1.6M14.9 16.4h1.6M18.6 16.4h1.6"/>',
+    // Timpani: the kettle drum and its two sticks.
+    timpani: '<ellipse cx="12" cy="11" rx="8.6" ry="2.4"/><path d="M3.4 11c.4 5.4 4 8.4 8.6 8.4s8.2-3 8.6-8.4M7.4 18.2 6 22M16.6 18.2 18 22M5.4 2.6l4.2 6.6M18.6 2.6l-4.2 6.6"/><circle cx="4.9" cy="2" r="1.3"/><circle cx="19.1" cy="2" r="1.3"/>',
+  }
+  const ICON_OF = ['violin', 'cello', 'flute', 'horn', 'clarinet', 'cello', 'trumpet', 'violin', 'bassoon', 'violin', 'trombone', 'piccolo', 'tuba', 'oboe', 'horn',
+    'flute', 'oboe', 'clarinet', 'violin', 'bassoon', 'trombone', 'cello', 'voice', 'voice', 'voice', 'voice', 'organ', 'flute', 'timpani', 'tuba']
+  const iconOf = (i) => `<svg class="sc-ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[ICON_OF[i % ICON_OF.length]]}</svg>`
   // Split the answer into C channels. Every channel gets single strokes from all over the word: two
   // strokes of one letter go to different channels whenever there are enough channels, and while there
   // are enough peaks and waveform pieces, every channel gets both. So no colour makes a whole letter, and
@@ -147,7 +182,11 @@ export const createSoundCheck = (page) => {
       start: (n) => (n <= 1 ? 'Start alone' : `Everyone's in · start with ${n}`),
       outside: (n) => `A game is on with ${n} ${n === 1 ? 'phone' : 'phones'}, without this one.`,
       dealAgain: 'Deal again',
-      left: (k) => `${k} ${k === 1 ? 'phone has' : 'phones have'} left the game. Deal again to share out their instruments.`,
+      quiet: (ns) => (ns.length === 1 ? `Phone ${ns[0]} has gone quiet. Tap its blinking strip on top, or here, to take over its instruments.` : `Phones ${ns.join(', ')} have gone quiet. Tap a blinking strip on top, or here, to take over their instruments.`),
+      takeOver: 'Take over',
+      moved: 'Your instruments moved to another phone while this one was away. Deal again to get a share of them back.',
+      asleep: 'not answering',
+      backToDesk: 'Back to the sound desk',
       joined: (k) => `${k} more ${k === 1 ? 'phone is' : 'phones are'} here. Deal again to bring them in.`,
       soundOn: 'Sound on',
       soundOff: 'Sound off',
@@ -180,7 +219,11 @@ export const createSoundCheck = (page) => {
       start: (n) => (n <= 1 ? 'מתחילים לבד' : `כולם כאן · מתחילים עם ${n}`),
       outside: (n) => `יש משחק של ${n === 1 ? 'טלפון אחד' : `${n} טלפונים`}, בלי הטלפון הזה.`,
       dealAgain: 'מחלקים מחדש',
-      left: (k) => `${k === 1 ? 'טלפון אחד יצא' : `${k} טלפונים יצאו`} מהמשחק. חלקו מחדש כדי להעביר את הכלים שלהם.`,
+      quiet: (ns) => (ns.length === 1 ? `טלפון ${ns[0]} השתתק. הקישו על הרצועה המהבהבת למעלה, או כאן, כדי לקחת את הכלים שלו.` : `טלפונים ${ns.join(', ')} השתתקו. הקישו על רצועה מהבהבת למעלה, או כאן, כדי לקחת את הכלים שלהם.`),
+      takeOver: 'לוקחים את הכלים',
+      moved: 'הכלים שלכם עברו לטלפון אחר בזמן שהטלפון הזה לא היה כאן. אפשר לחלק מחדש כדי לקבל חלק מהם בחזרה.',
+      asleep: 'לא מגיב',
+      backToDesk: 'חזרה לשולחן הסאונד',
       joined: (k) => `${k === 1 ? 'עוד טלפון כאן' : `עוד ${k} טלפונים כאן`}. חלקו מחדש כדי להכניס אותם.`,
       soundOn: 'סאונד פועל',
       soundOff: 'סאונד כבוי',
@@ -360,6 +403,14 @@ export const createSoundCheck = (page) => {
   let running = false
   let ended = false
   let offlineTimer = 0
+  // When this phone last heard from each other phone. Every phone sends a heartbeat every few seconds while its
+  // screen is on, so a phone that froze, dropped out or locked its screen goes quiet; after QUIET_MS its strip
+  // blinks on everyone else's desk, and any teammate can take over its instruments.
+  const QUIET_MS = 20000
+  const HEARTBEAT_MS = 5000
+  const heard = new Map()
+  let beat = 0
+  let beatTimer = 0
 
   const okNum = (x, lo, hi) => typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi
   const tripleOk = (a) => Array.isArray(a) && a.length === 3 && okNum(a[0], 0, 1) && okNum(a[1], -1, 1) && okNum(a[2], -1, 1)
@@ -367,7 +418,8 @@ export const createSoundCheck = (page) => {
     Number.isInteger(d.gen) && d.gen > 0 && d.gen < 1e6 && okNum(d.at, 0, 1e14) && (d.lang === 'en' || d.lang === 'he') && !!wordOf(d.lang) &&
     Array.isArray(d.order) && d.order.length >= 1 && d.order.length <= 20 && d.order.every((p) => typeof p === 'string' && p.length > 0 && p.length < 64) &&
     new Set(d.order).size === d.order.length && d.C === instrumentsFor(d.lang, d.order.length) &&
-    Array.isArray(d.goals) && d.goals.length === d.C && d.goals.every(tripleOk) && Array.isArray(d.start) && d.start.length === d.C && d.start.every(tripleOk)
+    Array.isArray(d.goals) && d.goals.length === d.C && d.goals.every(tripleOk) && Array.isArray(d.start) && d.start.length === d.C && d.start.every(tripleOk) &&
+    (d.own === undefined || (Array.isArray(d.own) && d.own.length === d.C && d.own.every((p) => Number.isInteger(p) && p >= 0 && p < d.order.length)))
   const better = (a, b) => !b || a.gen > b.gen || (a.gen === b.gen && (a.at < b.at || (a.at === b.at && a.id < b.id)))
   const peersNow = () => (room ? room.peers().filter((p) => p.presence && p.presence.v === 1) : [])
   const byJoin = (a, b) => (okNum(a.presence.t, 0, 1e14) ? a.presence.t : 0) - (okNum(b.presence.t, 0, 1e14) ? b.presence.t : 0) || (a.peer < b.peer ? -1 : 1)
@@ -384,6 +436,17 @@ export const createSoundCheck = (page) => {
     const from = Math.floor(p * C / N)
     return [from, Math.max(Math.floor((p + 1) * C / N), from + 1)]
   }
+  // Which phone (its place in the deal's order) plays instrument i: the instruments are shared out in turn,
+  // unless a take-over moved some of them (the deal's `own`).
+  const ownerOf = (d, i) => {
+    if (d.own) return d.own[i]
+    for (let p = 0; p < d.order.length; p++) {
+      const [from, to] = rangeOf(p, d.C, d.order.length)
+      if (i >= from && i < to) return p
+    }
+    return d.order.length - 1
+  }
+  const playedBy = (d, p) => Array.from({length: d.C}, (_, i) => i).filter((i) => ownerOf(d, i) === p)
   // Where every knob of a deal stands now, from this phone and everyone's presence.
   const valuesFor = (d) => {
     if (deal && d.id === deal.id) return channels.map((c) => [r3(c.A), r3(c.F), r3(c.T)])
@@ -392,8 +455,8 @@ export const createSoundCheck = (page) => {
     d.order.forEach((peer, p) => {
       const k = byPeer.get(peer) && byPeer.get(peer).presence.k
       if (!k || k.d !== d.id || !Array.isArray(k.v)) return
-      const [from, to] = rangeOf(p, d.C, d.order.length)
-      k.v.forEach((tri, j) => { if (from + j < to && tripleOk(tri)) v[from + j] = tri.map(r3) })
+      const mine = playedBy(d, p)
+      k.v.forEach((tri, j) => { if (j < mine.length && tripleOk(tri)) v[mine[j]] = tri.map(r3) })
     })
     return v
   }
@@ -411,7 +474,7 @@ export const createSoundCheck = (page) => {
   const startGame = () => {
     startAudio()
     if (!room) { applyDeal(makeDeal([me], dealLang(), null)); return }
-    const order = crewOrder()
+    const order = awake()
     if (!order.includes(me)) order.push(me)
     room.presence({deal: makeDeal(order.slice(0, 20), dealLang(), null)})
   }
@@ -419,14 +482,39 @@ export const createSoundCheck = (page) => {
     startAudio()
     if (!room) return
     const prev = deal || outside
-    const order = crewOrder()
+    const order = awake()
     if (!order.includes(me)) order.push(me)
     room.presence({deal: makeDeal(order.slice(0, 20), prev ? prev.lang : dealLang(), prev)})
   }
+  // Take over the instruments of the quiet phones `ps` (places in the deal's order): they move to this phone at
+  // their current settings, and everyone else keeps their own. If two teammates tap at once, the first wins.
+  const takeOver = (ps) => {
+    if (!room || !deal || myIdx < 0) return
+    startAudio()
+    const own = channels.map((c) => ownerOf(deal, c.i))
+    let moved = 0
+    own.forEach((p, i) => {
+      if (p !== myIdx && ps.includes(p)) {
+        own[i] = myIdx
+        moved++
+      }
+    })
+    if (!moved) return
+    room.presence({deal: {...deal, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), gen: deal.gen + 1, at: Date.now(), start: valuesFor(deal), own}})
+  }
   const mineK = () => ({d: deal.id, v: myIdx >= 0 ? phones[myIdx].chans.map((c) => [r3(c.A), r3(c.F), r3(c.T)]) : []})
   const sendMine = () => { if (room && deal && myIdx >= 0) room.presence({k: mineK()}) }
+  // A phone is quiet when nothing has come from it for QUIET_MS: it froze, dropped out, or its screen went off.
+  const isQuiet = (peer) => peer !== me && heard.has(peer) && performance.now() - heard.get(peer).at > QUIET_MS
+  // The phones in the game that still have instruments but have gone quiet. While this phone itself is cut
+  // off from the crew it can't tell, so then nobody is.
+  const quietOnes = () => (deal && room && room.connected() ? phones.filter((ph) => ph.p !== myIdx && ph.chans.length && isQuiet(ph.peer)).map((ph) => ph.p) : [])
+  // The phones to deal in: everyone here who isn't quiet.
+  const awake = () => crewOrder().filter((p) => !isQuiet(p))
 
   const applyDeal = (d) => {
+    // The same orchestra (a take-over, or dealing again as it stands) keeps playing; a new one comes in afresh.
+    const sameBand = !!deal && deal.lang === d.lang && deal.C === d.C && voices.length === d.C
     deal = d
     outside = null
     word = wordOf(d.lang)
@@ -435,18 +523,22 @@ export const createSoundCheck = (page) => {
       goal: {A: d.goals[i][0], F: d.goals[i][1], T: d.goals[i][2]}, A: d.start[i][0], F: d.start[i][1], T: d.start[i][2],
       lit: -1, live: {A: 0, F: 0, T: 0}, liveOn: {A: false, F: false, T: false},
     }))
-    phones = d.order.map((peer, p) => {
-      const [from, to] = rangeOf(p, d.C, d.order.length)
-      return {peer, p, chans: channels.slice(from, to)}
-    })
+    phones = d.order.map((peer, p) => ({peer, p, chans: []}))
+    for (const c of channels) phones[ownerOf(d, c.i)].chans.push(c)
     myIdx = d.order.indexOf(me)
-    locked = false
-    lockFade = 0
-    greenSince = 0
-    ended = false
+    // A phone this one hasn't heard from yet gets the full grace period before it can count as quiet.
+    const now = performance.now()
+    for (const peer of d.order) if (!heard.has(peer)) heard.set(peer, {sig: '', at: now})
+    if (!sameBand) {
+      locked = false
+      lockFade = 0
+      greenSince = 0
+      ended = false
+    }
     showPart('game')
     renderGame()
-    rebuildVoices()
+    if (!sameBand) rebuildVoices()
+    else mix()
     if (room) room.presence({deal: d, k: mineK()})
     if (room) syncOthers()
   }
@@ -468,6 +560,13 @@ export const createSoundCheck = (page) => {
   }
   const onRoom = () => {
     if (!room) return
+    const now = performance.now()
+    for (const p of peersNow()) {
+      if (p.peer === me) continue
+      const sig = `${p.presence.hb}|${JSON.stringify(p.presence.k || null)}|${p.presence.deal ? p.presence.deal.id : ''}`
+      const h = heard.get(p.peer)
+      if (!h || h.sig !== sig) heard.set(p.peer, {sig, at: now})
+    }
     const best = pickDeal()
     if (best && best.order.includes(me)) {
       if (!deal || best.id !== deal.id) applyDeal(best)
@@ -508,14 +607,21 @@ export const createSoundCheck = (page) => {
       clearTimeout(offlineTimer)
       $$('#sc-offline').hidden = true
       if (!up) offlineTimer = setTimeout(() => { if (room && !room.connected()) $$('#sc-offline').hidden = false }, 6000)
+      // While this phone itself was cut off it heard nobody, so everyone starts a fresh wait.
+      if (up) for (const h of heard.values()) h.at = performance.now()
       renderLobby()
     })
+    // The heartbeat: while this phone's screen is on, it tells the crew every few seconds that it's still here.
+    clearInterval(beatTimer)
+    beatTimer = setInterval(() => { if (room && document.visibilityState === 'visible') room.presence({hb: ++beat}) }, HEARTBEAT_MS)
     offlineTimer = setTimeout(() => { if (room && !room.connected()) $$('#sc-offline').hidden = false }, 6000)
     try { history.replaceState(null, '', withCrew(code)) } catch (e) { /* the address bar keeps its old link */ }
     renderLobby()
   }
   const leaveCrew = () => {
     clearTimeout(offlineTimer)
+    clearInterval(beatTimer)
+    heard.clear()
     if (room) room.close()
     room = null
     deal = null
@@ -559,37 +665,50 @@ export const createSoundCheck = (page) => {
     const ps = peersNow().sort(byJoin)
     $$('#sc-who').replaceChildren(...ps.map((p, n) => {
       const li = document.createElement('li')
+      const asleep = isQuiet(p.peer)
+      li.classList.toggle('asleep', asleep)
       const dot = document.createElement('i')
       dot.className = 'sc-dot'
       const nm = document.createElement('span')
       nm.className = 'sc-nm' + (p.sameTab ? ' me' : '')
-      nm.textContent = tt.phoneN(n + 1) + (p.sameTab ? ` (${tt.you})` : '')
+      nm.textContent = tt.phoneN(n + 1) + (p.sameTab ? ` (${tt.you})` : asleep ? ` · ${tt.asleep}` : '')
       li.append(dot, nm)
       return li
     }))
-    const n = Math.max(1, ps.length)
+    const n = Math.max(1, ps.filter((p) => !isQuiet(p.peer)).length)
     $$('#sc-sum').textContent = room.connected() ? tt.sum(n, instrumentsFor(dealLang(), n)) : tt.connecting
     $$('#sc-start').textContent = tt.start(n)
     $$('#sc-start').hidden = !!outside
     $$('#sc-outside').hidden = !outside
     if (outside) $$('#sc-outside-t').textContent = tt.outside(outside.order.length)
   }
-  // In the game: phones that left, or new phones here, can be dealt in again.
+  // In the game: a phone that went quiet can be taken over, a phone whose instruments moved away can deal
+  // again, and so can new phones here. A quiet phone's strip blinks on the desk; tapping it takes it over.
   const renderCrewNote = () => {
-    if (!deal || !room) { $$('#sc-crew-note').hidden = true; return }
+    const note = $$('#sc-crew-note')
+    if (!deal || !room) { note.hidden = true; return }
+    const tt = s()
     const here = new Set(peersNow().map((p) => p.peer))
-    const gone = deal.order.filter((p) => !here.has(p)).length
-    const fresh = crewOrder().filter((p) => !deal.order.includes(p)).length
-    document.querySelectorAll('#sc-desk .sc-mgrp').forEach((g, p) => g.classList.toggle('gone', !here.has(deal.order[p])))
-    $$('#sc-crew-note').hidden = !gone && !fresh
-    $$('#sc-crew-t').textContent = gone ? s().left(gone) : fresh ? s().joined(fresh) : ''
+    const quiet = quietOnes()
+    const fresh = awake().filter((p) => !deal.order.includes(p)).length
+    document.querySelectorAll('#sc-desk .sc-mgrp').forEach((g) => {
+      const p = Number(g.dataset.p)
+      g.classList.toggle('gone', !here.has(deal.order[p]))
+      g.classList.toggle('quiet', quiet.includes(p))
+    })
+    const moved = myIdx >= 0 && !phones[myIdx].chans.length
+    const text = quiet.length && myIdx >= 0 ? tt.quiet(quiet.map((p) => p + 1)) : moved ? tt.moved : fresh ? tt.joined(fresh) : ''
+    note.hidden = !text
+    $$('#sc-crew-t').textContent = text
+    $$('#sc-take').hidden = !(quiet.length && myIdx >= 0)
+    $$('#sc-deal').hidden = !$$('#sc-take').hidden
   }
   // The static words, in the page's language.
   const renderTexts = () => {
     const tt = s()
     document.querySelectorAll('#soundview [data-sc]').forEach((el) => { el.textContent = tt[el.dataset.sc] })
     $$('#sc-title').textContent = tt.title
-    $$('#sc-exit').textContent = t('exit')
+    $$('#sc-exit').textContent = ended ? t('back') : t('exit')
     $$('#sc-code-in').placeholder = tt.codePh
     $$('#sc-code-in').setAttribute('aria-label', tt.codeL)
     $$('#sc-monitor').setAttribute('aria-label', tt.monitor)
@@ -611,18 +730,18 @@ export const createSoundCheck = (page) => {
     const tt = s()
     for (const c of channels) c.name = INSTR[c.i % INSTR.length][curLang()] || INSTR[c.i % INSTR.length].en
     // The whole desk along the top: every phone's strips, this phone marked, numbered in the deal's order.
-    $$('#sc-desk').innerHTML = `<div class="sc-minidesk" aria-hidden="true">${phones.map((o) => `<div class="sc-mgrp${o.p === myIdx ? ' you' : ''}" style="--n: ${o.chans.length}"><div class="sc-mcols">${o.chans.map((c) =>
+    $$('#sc-desk').innerHTML = `<div class="sc-minidesk" aria-hidden="true">${phones.filter((o) => o.chans.length).map((o) => `<div class="sc-mgrp${o.p === myIdx ? ' you' : ''}" data-p="${o.p}" style="--n: ${o.chans.length}"><div class="sc-mcols">${o.chans.map((c) =>
       `<span class="sc-mini" data-c="${c.i}" style="--ch: ${c.colour}"><i class="sc-mcap"></i>${KEYS.map((k) => `<span class="sc-md" data-k="${k}"><i></i></span>`).join('')}<i class="sc-mled"><b></b></i></span>`).join('')}</div><span class="sc-mlab">${o.p === myIdx ? esc(tt.youShort) : o.p + 1}</span></div>`).join('')}</div>`
     const own = myIdx >= 0 ? phones[myIdx].chans : []
-    $$('#sc-mine').innerHTML = own.length === 1 ? own.map((c) => `
+    $$('#sc-mine').innerHTML = !own.length ? '' : own.length === 1 ? own.map((c) => `
       <section class="sc-chan" id="scc-${c.i}" style="--ch: ${c.colour}" aria-label="${esc(c.name)}">
-        <div class="sc-chan-head"><span class="sc-name"><i></i><span>${esc(c.name)}</span></span><span class="sc-meter" aria-hidden="true">${'<i></i>'.repeat(10)}</span></div>
+        <div class="sc-chan-head"><span class="sc-name"><i>${iconOf(c.i)}</i><span>${esc(c.name)}</span></span><span class="sc-meter" aria-hidden="true">${'<i></i>'.repeat(10)}</span></div>
         <div class="sc-knobs">${KEYS.map((k) => knobHtml(c, k, true)).join('')}</div>
       </section>`).join('') : `
       <div class="sc-console" style="--k: ${own.length <= 4 ? 40 : 34}px">
         <div class="sc-con-head" aria-hidden="true"><span></span>${KEYS.map((k) => `<span>${esc(tt[k])}</span>`).join('')}</div>${own.map((c) => `
         <section class="sc-crow" id="scc-${c.i}" style="--ch: ${c.colour}" aria-label="${esc(c.name)}">
-          <div class="sc-crow-id"><span class="sc-name"><i></i><span>${esc(c.name)}</span></span><span class="sc-meter" aria-hidden="true">${'<i></i>'.repeat(10)}</span></div>
+          <div class="sc-crow-id"><span class="sc-name"><i>${iconOf(c.i)}</i><span>${esc(c.name)}</span></span><span class="sc-meter" aria-hidden="true">${'<i></i>'.repeat(10)}</span></div>
           ${KEYS.map((k) => knobHtml(c, k, false)).join('')}
         </section>`).join('')}
       </div>`
@@ -638,6 +757,11 @@ export const createSoundCheck = (page) => {
       KEYS.forEach((k) => setKnob(c, k, c[k]))
     }
     $$('#sc-glass').classList.toggle('onair', locked)
+    $$('#sc-exit').textContent = ended ? t('back') : t('exit')
+    // One phone playing the whole orchestra (or none of it) has nothing to tell apart: no Mine and Others.
+    const whole = !own.length || own.length === channels.length
+    $$('#sc-listen').hidden = whole
+    if (whole && listen !== 'all') setListen('all')
     fitCanvas()
     renderCrewNote()
   }
@@ -654,6 +778,13 @@ export const createSoundCheck = (page) => {
     if (live) c.live[k] = performance.now() + 650
   }
   const ownChannel = (i) => myIdx >= 0 && phones[myIdx].chans.some((c) => c.i === i)
+  const setListen = (mode) => {
+    listen = mode
+    document.querySelectorAll('#sc-listen button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.mode === mode))
+    $$('#sc-tag').hidden = listen === 'all'
+    $$('#sc-tag').textContent = listen === 'mine' ? s().mineOnly : s().othersOnly
+    mix()
+  }
 
   // ---------- The monitor ----------
   let cv = null
@@ -814,7 +945,8 @@ export const createSoundCheck = (page) => {
         if (!locked || ended || !running) return
         ended = true
         const img = snapshot()
-        stop()
+        pause()
+        $$('#sc-exit').textContent = t('back')
         $('#end-word').hidden = false
         $('#end-word').replaceChildren(img)
         show('s-end')
@@ -1242,7 +1374,7 @@ export const createSoundCheck = (page) => {
         <button type="button" data-mode="mine" aria-pressed="false"></button><button type="button" data-mode="all" aria-pressed="true"></button><button type="button" data-mode="others" aria-pressed="false"></button>
       </div>
       <div class="sc-status" id="sc-status"><span id="sc-st"></span><span class="sc-hold"><i id="sc-hold"></i></span></div>
-      <div class="sc-notice" id="sc-crew-note" hidden><span id="sc-crew-t"></span><button class="pill" type="button" data-sc-deal data-sc="dealAgain"></button></div>
+      <div class="sc-notice" id="sc-crew-note" hidden><span id="sc-crew-t"></span><button class="pill" type="button" id="sc-take" data-sc="takeOver"></button><button class="pill" type="button" id="sc-deal" data-sc-deal data-sc="dealAgain"></button></div>
     </section>`
   let built = false
   const build = () => {
@@ -1275,6 +1407,11 @@ export const createSoundCheck = (page) => {
       }
     })
     $$('#sc-exit').addEventListener('click', () => {
+      if (ended) {
+        pause()
+        show('s-end')
+        return
+      }
       stop()
       show(curRiddle().rules ? 's-rules' : 's-intro')
     })
@@ -1289,13 +1426,15 @@ export const createSoundCheck = (page) => {
     $$('#sc-listen').addEventListener('click', (e) => {
       const b = e.target.closest('button')
       if (!b) return
-      listen = b.dataset.mode
-      document.querySelectorAll('#sc-listen button').forEach((x) => x.setAttribute('aria-pressed', x === b))
-      $$('#sc-tag').hidden = listen === 'all'
-      $$('#sc-tag').textContent = listen === 'mine' ? s().mineOnly : s().othersOnly
+      setListen(b.dataset.mode)
       startAudio()
-      mix()
     })
+    // A quiet phone's blinking strip on the desk: tapping it takes over its instruments.
+    $$('#sc-desk').addEventListener('click', (e) => {
+      const g = e.target.closest('.sc-mgrp.quiet')
+      if (g) takeOver([Number(g.dataset.p)])
+    })
+    $$('#sc-take').addEventListener('click', () => takeOver(quietOnes()))
     // Knobs turn by dragging up and down (or sideways), by the mouse wheel, or with the arrow keys.
     const mineEl = $$('#sc-mine')
     let drag = null
@@ -1340,10 +1479,16 @@ export const createSoundCheck = (page) => {
   }
 
   let last = 0
+  let noteAt = 0
   const frame = (now) => {
     if (!running) return
     const dt = Math.min(0.1, (now - last) / 1000)
     last = now
+    if (now - noteAt > 1000) {
+      noteAt = now
+      if (deal && room) renderCrewNote()
+      else if (room) renderLobby()
+    }
     lockFade = reduceMotion ? (locked ? 1 : 0) : Math.max(0, Math.min(1, lockFade + (locked ? dt : -dt) / 0.6))
     updateMeters(now)
     drawMonitor(now / 1000)
@@ -1369,13 +1514,30 @@ export const createSoundCheck = (page) => {
       renderLobby()
     }
   }
-  // Leaving the desk leaves the crew too; coming back starts a fresh crew or joins one again.
+  // Leaving the desk leaves the crew too; coming back starts a fresh crew or joins one again, and the sound
+  // comes back with the first tap there.
   const stop = () => {
     running = false
     document.body.classList.remove('soundmode')
     leaveCrew()
     stopSound()
+    if (built) {
+      $$('#sc-sound').setAttribute('aria-pressed', 'false')
+      soundLabel()
+    }
     letSleep()
+  }
+  // Once the crew has done it, the desk steps aside for the end of the story, still in the crew, so any player
+  // can go back to it from there (resume).
+  const pause = () => {
+    running = false
+    document.body.classList.remove('soundmode')
+    stopSound()
+    letSleep()
+  }
+  const resume = () => {
+    start()
+    if ($$('#sc-sound').getAttribute('aria-pressed') === 'true') startSound()
   }
   const render = () => {
     if (!built) return
@@ -1390,5 +1552,5 @@ export const createSoundCheck = (page) => {
     <path d="M44 66 h40 l6 -22 l6 22 h40 q18 -26 36 0 h104" fill="none" stroke="#9dffd0" stroke-width="2.5" stroke-linecap="round"/>
     ${[90, 160, 230].map((x, i) => `<circle cx="${x}" cy="104" r="15" fill="#d8d0c1"/><line x1="${x}" y1="104" x2="${x + 8 * Math.cos(-1.2 + i)}" y2="${104 - 11}" stroke="${['#ff9f43', '#6cf08f', '#7fb6ff'][i]}" stroke-width="3" stroke-linecap="round"/>`).join('')}
   </svg>`
-  return {start, stop, render, howArt, label: (k) => s()[k]}
+  return {start, stop, resume, render, howArt, label: (k) => s()[k]}
 }
